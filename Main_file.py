@@ -122,7 +122,7 @@ def main():
     print(f"Total Bandwidth: {total_bw} MHz")
     print(f"Block Probability: {pb}")
 
-    #main calculations
+    #cells calculations
     number_of_users = area * user_density
     total_erlang = number_of_users * erlang_per_user
     number_of_trunks_per_cell = total_bw/trunk_bw
@@ -132,5 +132,9 @@ def main():
     number_of_cells = math.ceil(total_number_of_trunks/number_of_trunks_per_cell)
 
     print(f"Number of Cells: {number_of_cells}")
+
+    #Sectioning calculations
+    #SNR will be used in addition to the types of sectioning in the document
+
 
 
