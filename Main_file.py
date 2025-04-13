@@ -1,0 +1,86 @@
+def area_input ():
+    """
+    Prompt the user for the length and width of a rectangle and return them as a tuple.
+    """
+    try:
+        length = float(input("Enter the length in meters: "))
+        width = float(input("Enter the width in meters: "))
+        return length*width
+    except ValueError:
+        print("Invalid input. Please enter numeric values.")
+        return area_input()  # Retry if input is invalid
+
+def user_density_input():
+    """
+    Prompt the user for the density of the material and return it.
+    """
+    try:
+        density = float(input("Enter the density in user/km^3: "))
+        return density
+    except ValueError:
+        print("Invalid input. Please enter a numeric value.")
+        return user_density_input()  # Retry if input is invalid
+
+def min_signal_to_noise_ratio_input():
+    """
+    Prompt the user for the minimum signal-to-noise ratio and return it.
+    """
+    try:
+        min_snr = float(input("Enter the minimum signal-to-noise ratio: "))
+        return min_snr
+    except ValueError:
+        print("Invalid input. Please enter a numeric value.")
+        return min_signal_to_noise_ratio_input()  # Retry if input is invalid
+
+def erlang_per_user_input():
+    """
+    Prompt the user for the Erlang per user and return it.
+    """
+    try:
+        erlang_per_user = float(input("Enter the Erlang per user: "))
+        return erlang_per_user
+    except ValueError:
+        print("Invalid input. Please enter a numeric value.")
+        return erlang_per_user_input()  # Retry if input is invalid
+
+def trunk_bandwidth_input():
+    """
+    Prompt the user for the trunk bandwidth and return it.
+    """
+    try:
+        trunk_bandwidth = float(input("Enter the trunk bandwidth in MHz: "))
+        return trunk_bandwidth
+    except ValueError:
+        print("Invalid input. Please enter a numeric value.")
+        return trunk_bandwidth_input()  # Retry if input is invalid
+
+def total_bandwidth_input():
+    """
+    Prompt the user for the total bandwidth and return it.
+    """
+    try:
+        total_bandwidth = float(input("Enter the total bandwidth in MHz: "))
+        return total_bandwidth
+    except ValueError:
+        print("Invalid input. Please enter a numeric value.")
+        return total_bandwidth_input()  # Retry if input is invalid
+
+def block_probability_input():
+    """
+    Prompt the user for the block probability and return it.
+    """
+    try:
+        block_probability = float(input("Enter the block probability: "))
+        return block_probability
+    except ValueError:
+        print("Invalid input. Please enter a numeric value.")
+        return block_probability_input()  # Retry if input is invalid
+
+def main():
+    Area = area_input()
+    User_Density = user_density_input()
+    Min_SNR = min_signal_to_noise_ratio_input()
+    Erlang_per_User = erlang_per_user_input()
+    Trunk_BW = trunk_bandwidth_input()
+    Total_BW = total_bandwidth_input()
+    PB = block_probability_input()
