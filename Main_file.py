@@ -80,7 +80,6 @@ def main():
 
     # inputs
     area = area_input() # Area in m^
-    area = area / 1000000 # Convert area to km^2
     user_density = user_density_input() # User density in user/km^3
     min_snr = min_signal_to_noise_ratio_input()
     erlang_per_user = erlang_per_user_input()
@@ -88,7 +87,19 @@ def main():
     total_bw = total_bandwidth_input() # Total bandwidth in MHz
     pb = block_probability_input()
 
+    print("Your inputs are:")
+    print(f"Area: {area} m^2")
+    area = area / 1000000 # Convert area to km^2
+    print(f"User Density: {user_density} user/km^3")
+    print(f"Minimum Signal to Noise Ratio: {min_snr}")
+    print(f"Erlang per user: {erlang_per_user}")
+    print(f"Trunk Bandwidth: {trunk_bw} MHz")
+    print(f"Total Bandwidth: {total_bw} MHz")
+    print(f"Block Probability: {pb}")
+
     #main calculations
     number_of_users = area * user_density
+    total_erlang = number_of_users * erlang_per_user
+
 
 
