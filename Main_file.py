@@ -61,7 +61,7 @@ def total_bandwidth_input():
     Prompt the user for the total bandwidth and return it.
     """
     try:
-        total_bandwidth = float(input("Enter the total bandwidth in MHz: "))
+        total_bandwidth = float(input("Enter the total bandwidth of a cell in MHz: "))
         return total_bandwidth
     except ValueError:
         print("Invalid input. Please enter a numeric value.")
@@ -105,11 +105,11 @@ def main():
 
     # inputs
     area = area_input() # Area in m^
-    user_density = user_density_input() # User density in user/km^3
+    user_density = user_density_input() # User density in user/km^2
     min_snr = min_signal_to_noise_ratio_input()
     erlang_per_user = erlang_per_user_input()
     trunk_bw = trunk_bandwidth_input() # Trunk bandwidth in MHz
-    total_bw = total_bandwidth_input() # Total bandwidth in MHz
+    total_cell_bw = total_bandwidth_input() # Total bandwidth in MHz
     pb = block_probability_input()
 
     print("Your inputs are:")
@@ -119,17 +119,16 @@ def main():
     print(f"Minimum Signal to Noise Ratio: {min_snr}")
     print(f"Erlang per user: {erlang_per_user}")
     print(f"Trunk Bandwidth: {trunk_bw} MHz")
-    print(f"Total Bandwidth: {total_bw} MHz")
+    print(f"Total Bandwidth of a cell: {total_cell_bw} MHz")
     print(f"Block Probability: {pb}")
 
     #cells calculations
     number_of_users = area * user_density
     total_erlang = number_of_users * erlang_per_user
-    number_of_trunks_per_cell = total_bw/trunk_bw
+    number_of_trunks_per_cell = math.floor(total_cell_bw/trunk_bw) #floor is used to make sure the bandwidth is not exceeded
     total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
 
-    #why ceiling is used here???
-    number_of_cells = math.ceil(total_number_of_trunks/number_of_trunks_per_cell)
+    number_of_cells = math.ceil(total_number_of_trunks/number_of_trunks_per_cell) #ceiling is used to make sure the whole area is covered
 
     print(f"Number of Cells: {number_of_cells}")
 
