@@ -1,3 +1,5 @@
+import math
+
 def area_input ():
     """
     Prompt the user for the length and width of a rectangle and return them as a tuple.
@@ -15,7 +17,7 @@ def user_density_input():
     Prompt the user for the density of the material and return it.
     """
     try:
-        density = float(input("Enter the density in user/km^3: "))
+        density = float(input("Enter the density in user/km^2: "))
         return density
     except ValueError:
         print("Invalid input. Please enter a numeric value.")
@@ -76,6 +78,29 @@ def block_probability_input():
         print("Invalid input. Please enter a numeric value.")
         return block_probability_input()  # Retry if input is invalid
 
+def erlang_b(e, n):
+    """
+    Calculate the blocking probability using the Erlang B formula.
+    E: Total traffic intensity in Erlangs
+    N: Number of servers (or trunks)
+    """
+    numerator = (e ** n) / math.factorial(n)
+    denominator = sum((e ** n) / math.factorial(k) for k in range(n + 1))
+    return numerator / denominator
+
+def find_number_of_trunks(block_probability, total_erlang):
+    """
+    Find the minimum number of trunks required to achieve the desired blocking probability.
+    block_probability: Desired blocking probability
+    total_erlang: Total traffic intensity in Erlangs
+    """
+    n = 0  # Start with 0 trunks
+    while True:
+        calculated_block = erlang_b(total_erlang, n)
+        if calculated_block <= block_probability:
+            return n
+        n += 1
+
 def main():
 
     # inputs
@@ -90,7 +115,7 @@ def main():
     print("Your inputs are:")
     print(f"Area: {area} m^2")
     area = area / 1000000 # Convert area to km^2
-    print(f"User Density: {user_density} user/km^3")
+    print(f"User Density: {user_density} user/km^2")
     print(f"Minimum Signal to Noise Ratio: {min_snr}")
     print(f"Erlang per user: {erlang_per_user}")
     print(f"Trunk Bandwidth: {trunk_bw} MHz")
@@ -100,6 +125,12 @@ def main():
     #main calculations
     number_of_users = area * user_density
     total_erlang = number_of_users * erlang_per_user
+    number_of_trunks_per_cell = total_bw/trunk_bw
+    total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
 
+    #why ceiling is used here???
+    number_of_cells = math.ceil(total_number_of_trunks/number_of_trunks_per_cell)
+
+    print(f"Number of Cells: {number_of_cells}")
 
 
