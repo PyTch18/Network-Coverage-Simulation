@@ -77,10 +77,11 @@ def block_probability_input():
         return block_probability_input()  # Retry if input is invalid
 
 def main():
-    Area = area_input()
-    User_Density = user_density_input()
+    Area = area_input() # Area in m^
+    User_Density = user_density_input() # User density in user/km^3
     Min_SNR = min_signal_to_noise_ratio_input()
     Erlang_per_User = erlang_per_user_input()
     Trunk_BW = trunk_bandwidth_input()
     Total_BW = total_bandwidth_input()
     PB = block_probability_input()
+
