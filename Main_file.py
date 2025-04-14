@@ -61,7 +61,7 @@ def total_bandwidth_input():
     Prompt the user for the total bandwidth and return it.
     """
     try:
-        total_bandwidth = float(input("Enter the total bandwidth of a cell in MHz: "))
+        total_bandwidth = float(input("Enter the total bandwidth of a cluster in MHz: "))
         return total_bandwidth
     except ValueError:
         print("Invalid input. Please enter a numeric value.")
@@ -81,23 +81,40 @@ def block_probability_input():
 def erlang_b(e, n):
     """
     Calculate the blocking probability using the Erlang B formula.
-    E: Total traffic intensity in Erlangs
+    E: Total traffic intensity in Erlang
     N: Number of servers (or trunks)
     """
     numerator = (e ** n) / math.factorial(n)
     denominator = sum((e ** n) / math.factorial(k) for k in range(n + 1))
     return numerator / denominator
 
+
+def erlang_b_2(A, m):
+    """
+    Calculate Erlang B blocking probability.
+
+    Parameters:
+    A (float): offered traffic in Erlangs
+    m (int): number of servers/channels
+
+    Returns:
+    float: blocking probability
+    """
+    B = 1.0
+    for k in range(1, m + 1):
+        B = (A * B) / (k + A * B)
+    return B
+
 def find_number_of_trunks(block_probability, total_erlang):
     """
     Find the minimum number of trunks required to achieve the desired blocking probability.
     block_probability: Desired blocking probability
-    total_erlang: Total traffic intensity in Erlangs
+    total_erlang: Total traffic intensity in Erlang
     """
     n = 0  # Start with 0 trunks
     while True:
         calculated_block = erlang_b(total_erlang, n)
-        if calculated_block <= block_probability:
+        if calculated_block <= block_probability: #This needs more work I guess
             return n
         n += 1
 
@@ -109,7 +126,7 @@ def main():
     min_snr = min_signal_to_noise_ratio_input()
     erlang_per_user = erlang_per_user_input()
     trunk_bw = trunk_bandwidth_input() # Trunk bandwidth in MHz
-    total_cell_bw = total_bandwidth_input() # Total bandwidth in MHz
+    total_cluster_bw = total_bandwidth_input() # Total cluster bandwidth in MHz
     pb = block_probability_input()
 
     print("Your inputs are:")
@@ -119,16 +136,21 @@ def main():
     print(f"Minimum Signal to Noise Ratio: {min_snr}")
     print(f"Erlang per user: {erlang_per_user}")
     print(f"Trunk Bandwidth: {trunk_bw} MHz")
-    print(f"Total Bandwidth of a cell: {total_cell_bw} MHz")
+    print(f"Total Bandwidth of a cell: {total_cluster_bw} MHz")
     print(f"Block Probability: {pb}")
 
     #cells calculations
     number_of_users = area * user_density
     total_erlang = number_of_users * erlang_per_user
-    number_of_trunks_per_cell = math.floor(total_cell_bw/trunk_bw) #floor is used to make sure the bandwidth is not exceeded
-    total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
 
-    number_of_cells = math.ceil(total_number_of_trunks/number_of_trunks_per_cell) #ceiling is used to make sure the whole area is covered
+    # N=3-19
+    #per cluster Doneeee
+    number_of_trunks_per_cluster = math.floor(total_cluster_bw/trunk_bw) #floor is used to make sure the bandwidth is not exceeded
+
+    total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
+    #search for the built-in function
+
+    number_of_cells = math.ceil(total_number_of_trunks/number_of_trunks_per_cluster) #ceiling is used to make sure the whole area is covered
 
     print(f"Number of Cells: {number_of_cells}")
 
