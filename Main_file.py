@@ -28,7 +28,7 @@ def min_signal_to_noise_ratio_input():
     Prompt the user for the minimum signal-to-noise ratio and return it.
     """
     try:
-        min_snr = float(input("Enter the minimum signal-to-noise ratio: "))
+        min_snr = float(input("Enter the minimum signal-to-interference ratio: "))
         return min_snr
     except ValueError:
         print("Invalid input. Please enter a numeric value.")
@@ -121,23 +121,41 @@ def find_number_of_trunks(block_probability, total_erlang):
 def main():
 
     # inputs
-    area = area_input() # Area in m^
+    area = area_input() # Area in m^2
     user_density = user_density_input() # User density in user/km^2
-    min_snr = min_signal_to_noise_ratio_input()
+    min_sir = min_signal_to_noise_ratio_input() # Minimum signal to interference ratio (in ratio)
     erlang_per_user = erlang_per_user_input()
     trunk_bw = trunk_bandwidth_input() # Trunk bandwidth in MHz
     total_cluster_bw = total_bandwidth_input() # Total cluster bandwidth in MHz
     pb = block_probability_input()
 
+    # Displaying inputs
     print("Your inputs are:")
     print(f"Area: {area} m^2")
     area = area / 1000000 # Convert area to km^2
     print(f"User Density: {user_density} user/km^2")
-    print(f"Minimum Signal to Noise Ratio: {min_snr}")
+    print(f"Minimum Signal to Noise Ratio: {min_sir} (in ratio)")
     print(f"Erlang per user: {erlang_per_user}")
     print(f"Trunk Bandwidth: {trunk_bw} MHz")
     print(f"Total Bandwidth of a cell: {total_cluster_bw} MHz")
     print(f"Block Probability: {pb}")
+
+    # Constants
+    N = [3, 4, 7, 9, 12, 13, 16, 19]  # Reuse factors
+    n = [] # Number of interferers
+    sectoring_options = [6, 3, 2, 1] # Sectoring options
+
+    valid_n_per_N = {}
+
+    # Calculate valid n for each reuse factor
+    for reuse_factor in N:
+        valid_n = []
+        for n in sectoring_options:
+            cir = (3 * reuse_factor) / n  # CIR in ratio
+            if cir >= min_sir:
+                valid_n.append(n)
+        valid_n_per_N[N] = valid_n
+        print(f"N = {N} --> Valid n: {valid_n}")
 
     #cells calculations
     number_of_users = area * user_density
