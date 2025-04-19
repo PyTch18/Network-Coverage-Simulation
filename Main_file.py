@@ -29,7 +29,7 @@ def min_signal_to_noise_ratio_input():
     Prompt the user for the minimum signal-to-noise ratio and return it.
     """
     try:
-        min_snr = float(input("Enter the minimum signal-to-interference ratio: "))
+        min_snr = float(input("Enter the minimum carrier-to-interference ratio: "))
         return min_snr
     except ValueError:
         print("Invalid input. Please enter a numeric value.")
@@ -137,7 +137,7 @@ def main():
     # inputs
     area = area_input() # Area in m^2
     user_density = user_density_input() # User density in user/km^2
-    min_sir = min_signal_to_noise_ratio_input() # Minimum signal to interference ratio (in ratio)
+    min_c2i = min_signal_to_noise_ratio_input() # Minimum carrier to interference ratio (in ratio)
     erlang_per_user = erlang_per_user_input()
     trunk_bw = trunk_bandwidth_input() # Trunk bandwidth in MHz
     total_bw = total_bandwidth_input() # Total bandwidth in MHz
@@ -148,7 +148,7 @@ def main():
     print(f"Area: {area} m^2 \n")
     area = area / 1000000 # Convert area to km^2
     print(f"User Density: {user_density} user/km^2 \n")
-    print(f"Minimum Signal to Noise Ratio: {min_sir} (in ratio) \n")
+    print(f"Minimum Signal to Noise Ratio: {min_c2i} (in ratio) \n")
     print(f"Erlang per user: {erlang_per_user} \n")
     print(f"Trunk Bandwidth: {trunk_bw} MHz\n")
     print(f"Total Bandwidth of a cell: {total_bw} MHz \n")
@@ -171,7 +171,7 @@ def main():
         for name, sectors in sectoring_dict.items():
             n = 6/sectors # Number of interferers
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
-            if CIR >= min_sir:
+            if CIR >= min_c2i:
                 valid_sectoring.append(name)
         valid_n_per_N[reuse_factor] = valid_sectoring
         #print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
@@ -189,11 +189,10 @@ def main():
     print("\nReuse Factor and Sectoring Options --> Required Cells:")
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
-            sectors = sectoring_dict[sector]
-            effective_trunks_per_cluster = number_of_trunks_per_cluster * (6/sectors)
-            clusters = math.ceil(total_number_of_trunks / effective_trunks_per_cluster)
-            total_cells = clusters * reuse_factor
-            print(f"N = {reuse_factor}, Sectoring = {sector} --> Clusters: {clusters}, Cells: {total_cells}")
+            clusters = math.floor(total_number_of_trunks / number_of_trunks_per_cluster)
+            trunks_per_cell = math.floor(number_of_trunks_per_cluster/ reuse_factor)
+            total_cells = math.ceil(total_number_of_trunks * clusters / trunks_per_cell)
+            print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
 
     # Calculating the best option
     best_option = None
@@ -201,16 +200,15 @@ def main():
 
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
-            sectors = sectoring_dict[sector]
-            effective_trunks_per_cluster = number_of_trunks_per_cluster * sectors
-            clusters = math.ceil(total_number_of_trunks / effective_trunks_per_cluster)
-            total_cells = clusters * reuse_factor
+            clusters = math.floor(total_number_of_trunks / number_of_trunks_per_cluster)
+            trunks_per_cell = math.floor(number_of_trunks_per_cluster/ reuse_factor)
+            total_cells = math.ceil(total_number_of_trunks * clusters / trunks_per_cell)
             if total_cells < min_cells:
                 min_cells = total_cells
-                best_option = (reuse_factor, sector, clusters)
+                best_option = (reuse_factor, sector)
 
     if best_option:
-        print(f"\nBest Option → N = {best_option[0]}, Sectoring = {best_option[1]}, Clusters = {best_option[2]}, Total Cells = {min_cells}")
+        print(f"\nBest Option → N = {best_option[0]}, Sectoring = {best_option[1]}, Total Cells = {min_cells}")
 
 #testing_erlang = find_number_of_trunks(0.033, 12)
 #print(f"Testing Erlang: {testing_erlang}")
