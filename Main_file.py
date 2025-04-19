@@ -150,7 +150,7 @@ def main():
     # Calculate valid n for each reuse factor
     for reuse_factor in N:
         valid_n = []
-        for n in sectoring_options:
+        for n in sectoring_options:                                                #Something is wrong here
             cir = (3 * reuse_factor) / n  # CIR in ratio
             if cir >= min_sir:
                 valid_n.append(n)
