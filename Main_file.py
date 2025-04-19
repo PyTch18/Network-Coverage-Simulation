@@ -81,11 +81,11 @@ def block_probability_input():
 def erlang_b(e, n):
     """
     Calculate the blocking probability using the Erlang B formula.
-    E: Total traffic intensity in Erlang
-    N: Number of servers (or trunks)
+    e: Total traffic intensity in Erlang
+    n: Number of servers (or trunks)
     """
     numerator = (e ** n) / math.factorial(n)
-    denominator = sum((e ** n) / math.factorial(k) for k in range(n + 1))
+    denominator = sum((e ** k) / math.factorial(k) for k in range(n + 1))
     return numerator / denominator
 
 
@@ -113,7 +113,7 @@ def find_number_of_trunks(block_probability, total_erlang):
     """
     n = 0  # Start with 0 trunks
     while True:
-        calculated_block = erlang_b(total_erlang, n)
+        calculated_block = erlang_b_2(total_erlang, n)
         if calculated_block <= block_probability: #This needs more work I guess
             return n
         n += 1
@@ -131,13 +131,13 @@ def main():
 
     # Displaying inputs
     print("Your inputs are:")
-    print(f"Area: {area} m^2")
+    print(f"Area: {area} m^2 \n")
     area = area / 1000000 # Convert area to km^2
-    print(f"User Density: {user_density} user/km^2")
-    print(f"Minimum Signal to Noise Ratio: {min_sir} (in ratio)")
-    print(f"Erlang per user: {erlang_per_user}")
-    print(f"Trunk Bandwidth: {trunk_bw} MHz")
-    print(f"Total Bandwidth of a cell: {total_cluster_bw} MHz")
+    print(f"User Density: {user_density} user/km^2 \n")
+    print(f"Minimum Signal to Noise Ratio: {min_sir} (in ratio) \n")
+    print(f"Erlang per user: {erlang_per_user} \n")
+    print(f"Trunk Bandwidth: {trunk_bw} MHz\n")
+    print(f"Total Bandwidth of a cell: {total_cluster_bw} MHz \n")
     print(f"Block Probability: {pb}")
 
     # Constants
@@ -160,22 +160,25 @@ def main():
             if CIR >= min_sir:
                 valid_sectoring.append((name))
         valid_n_per_N[reuse_factor] = valid_sectoring
-        print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
+        #print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
 
     #cells calculations
     number_of_users = area * user_density
     total_erlang = number_of_users * erlang_per_user
 
-    # N=3-19
-    #per cluster Doneeee
     number_of_trunks_per_cluster = math.floor(total_cluster_bw/trunk_bw) #floor is used to make sure the bandwidth is not exceeded
 
     total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
-    #search for the built-in function
 
-    number_of_cells = math.ceil(total_number_of_trunks/number_of_trunks_per_cluster) #ceiling is used to make sure the whole area is covered
+    print("\nReuse Factor and Sectoring Options --> Required Cells:")
+    for reuse_factor, sectorings in valid_n_per_N.items():
+        for sector in sectorings:
+            clusters = math.ceil(total_number_of_trunks / number_of_trunks_per_cluster)
+            total_cells = clusters * reuse_factor
+            print(f"N = {reuse_factor}, Sectoring = {sector} --> Clusters: {clusters}, Cells: {total_cells}")
 
-    print(f"Number of Cells: {number_of_cells}")
+#testing_erlang = find_number_of_trunks(0.033, 12)
+#print(f"Testing Erlang: {testing_erlang}")
 
 main()
 
