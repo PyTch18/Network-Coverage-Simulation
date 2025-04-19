@@ -1,4 +1,5 @@
 import math
+from scipy.special import gammaln
 
 def area_input ():
     """
@@ -61,7 +62,7 @@ def total_bandwidth_input():
     Prompt the user for the total bandwidth and return it.
     """
     try:
-        total_bandwidth = float(input("Enter the total bandwidth of a cluster in MHz: "))
+        total_bandwidth = float(input("Enter the total bandwidth in MHz: "))
         return total_bandwidth
     except ValueError:
         print("Invalid input. Please enter a numeric value.")
@@ -78,7 +79,20 @@ def block_probability_input():
         print("Invalid input. Please enter a numeric value.")
         return block_probability_input()  # Retry if input is invalid
 
-def erlang_b(e, n):
+
+def erlang_b_0(e, m):
+    """
+    Calculate the Erlang B blocking probability using a more efficient method.
+    e: Total traffic intensity in Erlangs
+    m: Number of servers (or trunks)
+    """
+    # Using log-gamma function to avoid overflow for large numbers
+    numerator = gammaln(m + 1) - gammaln(m + e + 1)
+    denominator = gammaln(e + 1) - gammaln(e + m + 1)
+
+    return math.exp(numerator - denominator)
+
+def erlang_b_1(e, n):
     """
     Calculate the blocking probability using the Erlang B formula.
     e: Total traffic intensity in Erlang
@@ -113,9 +127,9 @@ def find_number_of_trunks(block_probability, total_erlang):
     """
     n = 0  # Start with 0 trunks
     while True:
-        calculated_block = erlang_b_2(total_erlang, n)
-        if calculated_block <= block_probability: #This needs more work I guess
-            return n
+        calculated_block = erlang_b_0(total_erlang, n)
+        if calculated_block > block_probability: #This needs more work, I guess
+            return n-1
         n += 1
 
 def main():
@@ -126,7 +140,7 @@ def main():
     min_sir = min_signal_to_noise_ratio_input() # Minimum signal to interference ratio (in ratio)
     erlang_per_user = erlang_per_user_input()
     trunk_bw = trunk_bandwidth_input() # Trunk bandwidth in MHz
-    total_cluster_bw = total_bandwidth_input() # Total cluster bandwidth in MHz
+    total_bw = total_bandwidth_input() # Total bandwidth in MHz
     pb = block_probability_input()
 
     # Displaying inputs
@@ -137,7 +151,7 @@ def main():
     print(f"Minimum Signal to Noise Ratio: {min_sir} (in ratio) \n")
     print(f"Erlang per user: {erlang_per_user} \n")
     print(f"Trunk Bandwidth: {trunk_bw} MHz\n")
-    print(f"Total Bandwidth of a cell: {total_cluster_bw} MHz \n")
+    print(f"Total Bandwidth of a cell: {total_bw} MHz \n")
     print(f"Block Probability: {pb}")
 
     # Constants
@@ -158,7 +172,7 @@ def main():
             n = sectors  # Assuming 1 interferer per sector
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_sir:
-                valid_sectoring.append((name))
+                valid_sectoring.append(name)
         valid_n_per_N[reuse_factor] = valid_sectoring
         #print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
 
@@ -166,16 +180,37 @@ def main():
     number_of_users = area * user_density
     total_erlang = number_of_users * erlang_per_user
 
-    number_of_trunks_per_cluster = math.floor(total_cluster_bw/trunk_bw) #floor is used to make sure the bandwidth is not exceeded
-
+    number_of_trunks_per_cluster = math.floor(total_bw/trunk_bw) #flooring is used to make sure the bandwidth is not exceeded
+    print(f"\nNumber of trunks per cluster: {number_of_trunks_per_cluster} \n")
     total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
+    print(f"\nTotal number of trunks: {total_number_of_trunks} \n")
 
+    # Calculating the number of cells required for all combinations
     print("\nReuse Factor and Sectoring Options --> Required Cells:")
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
-            clusters = math.ceil(total_number_of_trunks / number_of_trunks_per_cluster)
+            sectors = sectoring_dict[sector]
+            effective_trunks_per_cluster = number_of_trunks_per_cluster * sectors
+            clusters = math.ceil(total_number_of_trunks / effective_trunks_per_cluster)
             total_cells = clusters * reuse_factor
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Clusters: {clusters}, Cells: {total_cells}")
+
+    # Calculating the best option
+    best_option = None
+    min_cells = float('inf')
+
+    for reuse_factor, sectorings in valid_n_per_N.items():
+        for sector in sectorings:
+            sectors = sectoring_dict[sector]
+            effective_trunks_per_cluster = number_of_trunks_per_cluster * sectors
+            clusters = math.ceil(total_number_of_trunks / effective_trunks_per_cluster)
+            total_cells = clusters * reuse_factor
+            if total_cells < min_cells:
+                min_cells = total_cells
+                best_option = (reuse_factor, sector, clusters)
+
+    if best_option:
+        print(f"\nBest Option → N = {best_option[0]}, Sectoring = {best_option[1]}, Clusters = {best_option[2]}, Total Cells = {min_cells}")
 
 #testing_erlang = find_number_of_trunks(0.033, 12)
 #print(f"Testing Erlang: {testing_erlang}")
