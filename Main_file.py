@@ -142,20 +142,19 @@ def main():
 
     # Constants
     N = [3, 4, 7, 9, 12, 13, 16, 19]  # Reuse factors
-    n = [] # Number of interferers
-    sectoring_options = [6, 3, 2, 1] # Sectoring options
+    sectoring_options = [6, 3, 2, 1] # Sectoring options (n): 60°, 120°, 180°, omni
 
     valid_n_per_N = {}
 
     # Calculate valid n for each reuse factor
     for reuse_factor in N:
         valid_n = []
-        for n in sectoring_options:                                                #Something is wrong here
+        for n in sectoring_options:
             cir = (3 * reuse_factor) / n  # CIR in ratio
             if cir >= min_sir:
                 valid_n.append(n)
-        valid_n_per_N[N] = valid_n
-        print(f"N = {N} --> Valid n: {valid_n}")
+        valid_n_per_N[reuse_factor] = valid_n
+        print(f"N = {reuse_factor} --> Valid n: {valid_n}")
 
     #cells calculations
     number_of_users = area * user_density
@@ -172,8 +171,6 @@ def main():
 
     print(f"Number of Cells: {number_of_cells}")
 
-    #Sectioning calculations
-    #SNR will be used in addition to the types of sectioning in the document
-
+main()
 
 
