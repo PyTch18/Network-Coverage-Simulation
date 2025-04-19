@@ -169,7 +169,7 @@ def main():
     for reuse_factor in N:
         valid_sectoring = []
         for name, sectors in sectoring_dict.items():
-            n = sectors  # Assuming 1 interferer per sector
+            n = 6/sectors # Number of interferers
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_sir:
                 valid_sectoring.append(name)
@@ -190,7 +190,7 @@ def main():
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
             sectors = sectoring_dict[sector]
-            effective_trunks_per_cluster = number_of_trunks_per_cluster * sectors
+            effective_trunks_per_cluster = number_of_trunks_per_cluster * (6/sectors)
             clusters = math.ceil(total_number_of_trunks / effective_trunks_per_cluster)
             total_cells = clusters * reuse_factor
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Clusters: {clusters}, Cells: {total_cells}")
