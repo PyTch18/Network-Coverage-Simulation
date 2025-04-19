@@ -142,19 +142,25 @@ def main():
 
     # Constants
     N = [3, 4, 7, 9, 12, 13, 16, 19]  # Reuse factors
-    sectoring_options = [6, 3, 2, 1] # Sectoring options (n): 60°, 120°, 180°, omni
+    # Define sectoring options with their number of sectors
+    sectoring_dict = {
+        'Omni (360°)': 1,
+        '180° sectoring': 2,
+        '120° sectoring': 3,
+        '60° sectoring': 6
+    }
 
     valid_n_per_N = {}
 
-    # Calculate valid n for each reuse factor
     for reuse_factor in N:
-        valid_n = []
-        for n in sectoring_options:
-            cir = (3 * reuse_factor) / n  # CIR in ratio
-            if cir >= min_sir:
-                valid_n.append(n)
-        valid_n_per_N[reuse_factor] = valid_n
-        print(f"N = {reuse_factor} --> Valid n: {valid_n}")
+        valid_sectoring = []
+        for name, sectors in sectoring_dict.items():
+            n = sectors  # Assuming 1 interferer per sector
+            CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
+            if CIR >= min_sir:
+                valid_sectoring.append((name))
+        valid_n_per_N[reuse_factor] = valid_sectoring
+        print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
 
     #cells calculations
     number_of_users = area * user_density
