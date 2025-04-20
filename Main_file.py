@@ -137,7 +137,7 @@ def main():
     # inputs
     area = area_input() # Area in m^2
     user_density = user_density_input() # User density in user/km^2
-    min_c2i = min_signal_to_noise_ratio_input() # Minimum carrier to interference ratio (in ratio)
+    min_c2i = min_signal_to_noise_ratio_input() # Minimum carrier to interference ratio in dB
     erlang_per_user = erlang_per_user_input()
     trunk_bw = trunk_bandwidth_input() # Trunk bandwidth in MHz
     total_bw = total_bandwidth_input() # Total bandwidth in MHz
@@ -148,7 +148,8 @@ def main():
     print(f"Area: {area} m^2 \n")
     area = area / 1000000 # Convert area to km^2
     print(f"User Density: {user_density} user/km^2 \n")
-    print(f"Minimum Signal to Noise Ratio: {min_c2i} (in ratio) \n")
+    print(f"Minimum Signal to Noise Ratio: {min_c2i} dB \n")
+    min_c2i = 10**(min_c2i/10) # Convert dB to linear scale
     print(f"Erlang per user: {erlang_per_user} \n")
     print(f"Trunk Bandwidth: {trunk_bw} MHz\n")
     print(f"Total Bandwidth of a cell: {total_bw} MHz \n")
@@ -158,10 +159,10 @@ def main():
     N = [3, 4, 7, 9, 12, 13, 16, 19]  # Reuse factors
     # Define sectoring options with their number of sectors
     sectoring_dict = {
-        'Omni (360°)': 1,
+        'Omni (360°)': 6,
         '180° sectoring': 2,
         '120° sectoring': 3,
-        '60° sectoring': 6
+        '60° sectoring': 1
     }
 
     valid_n_per_N = {}
@@ -169,7 +170,7 @@ def main():
     for reuse_factor in N:
         valid_sectoring = []
         for name, sectors in sectoring_dict.items():
-            n = 6/sectors # Number of interferers
+            n = sectors # Number of interferers
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_c2i:
                 valid_sectoring.append(name)
@@ -181,34 +182,31 @@ def main():
     total_erlang = number_of_users * erlang_per_user
 
     number_of_trunks_per_cluster = math.floor(total_bw/trunk_bw) #flooring is used to make sure the bandwidth is not exceeded
-    print(f"\nNumber of trunks per cluster: {number_of_trunks_per_cluster} \n")
     total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
+
+    print(f"\nNumber of trunks per cluster: {number_of_trunks_per_cluster}")
     print(f"\nTotal number of trunks: {total_number_of_trunks} \n")
 
-    # Calculating the number of cells required for all combinations
-    print("\nReuse Factor and Sectoring Options --> Required Cells:")
-    for reuse_factor, sectorings in valid_n_per_N.items():
-        for sector in sectorings:
-            clusters = math.floor(total_number_of_trunks / number_of_trunks_per_cluster)
-            trunks_per_cell = math.floor(number_of_trunks_per_cluster/ reuse_factor)
-            total_cells = math.ceil(total_number_of_trunks * clusters / trunks_per_cell)
-            print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
-
-    # Calculating the best option
     best_option = None
     min_cells = float('inf')
 
+    # Calculating the number of cells required for all combinations and the best option
+    print("\nReuse Factor and Sectoring Options --> Required Cells:")
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
-            clusters = math.floor(total_number_of_trunks / number_of_trunks_per_cluster)
+            sectors = sectoring_dict[sector]
+            clusters = math.ceil(total_number_of_trunks / number_of_trunks_per_cluster)
             trunks_per_cell = math.floor(number_of_trunks_per_cluster/ reuse_factor)
-            total_cells = math.ceil(total_number_of_trunks * clusters / trunks_per_cell)
+            total_cells = math.ceil(total_number_of_trunks * sectors/ (trunks_per_cell*clusters))
+            print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
+
             if total_cells < min_cells:
                 min_cells = total_cells
                 best_option = (reuse_factor, sector)
 
     if best_option:
         print(f"\nBest Option → N = {best_option[0]}, Sectoring = {best_option[1]}, Total Cells = {min_cells}")
+
 
 #testing_erlang = find_number_of_trunks(0.033, 12)
 #print(f"Testing Erlang: {testing_erlang}")
