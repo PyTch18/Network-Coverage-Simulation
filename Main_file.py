@@ -127,7 +127,7 @@ def find_number_of_trunks(block_probability, total_erlang):
     """
     n = 0  # Start with 0 trunks
     while True:
-        calculated_block = erlang_b_1(total_erlang, n)
+        calculated_block = erlang_b_2(total_erlang, n)
         if calculated_block <= block_probability: #This needs more work, I guess
             return n
         n += 1
@@ -159,10 +159,10 @@ def main():
     N = [3, 4, 7, 9, 12, 13, 16, 19]  # Reuse factors
     # Define sectoring options with their number of sectors
     sectoring_dict = {
-        'Omni (360°)': 6,
+        'Omni (360°)': 1,
         '180° sectoring': 2,
         '120° sectoring': 3,
-        '60° sectoring': 1
+        '60° sectoring': 6
     }
 
     valid_n_per_N = {}
@@ -170,7 +170,12 @@ def main():
     for reuse_factor in N:
         valid_sectoring = []
         for name, sectors in sectoring_dict.items():
-            n = sectors # Number of interferers
+            if sectors == 1:
+                n = 6
+            elif sectors == 6:
+                n = 1
+            else:
+                n = sectors # Number of interferers
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_c2i:
                 valid_sectoring.append(name)
@@ -179,12 +184,14 @@ def main():
 
     #cells calculations
     number_of_users = area * user_density
+    total_erlang = number_of_users * erlang_per_user
 
     number_of_trunks_per_cluster = math.floor(total_bw/trunk_bw) #flooring is used to make sure the bandwidth is not exceeded
-    number_of_trunks_per_user = find_number_of_trunks(pb, erlang_per_user)
-    total_number_of_trunks = number_of_trunks_per_user * number_of_users
+    total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
 
-    print(f"\nNumber of trunks per user: {number_of_trunks_per_user}")
+    number_of_clusters = total_number_of_trunks / number_of_trunks_per_cluster
+
+    print(f"\nNumber of clusters: {number_of_clusters}")
     print(f"\nNumber of trunks per cluster: {number_of_trunks_per_cluster}")
     print(f"\nTotal number of trunks: {total_number_of_trunks} \n")
 
@@ -200,7 +207,6 @@ def main():
                 sectors =  6
             elif sectors == 6:
                 sectors = 1
-            clusters = total_number_of_trunks / number_of_trunks_per_cluster
             trunks_per_cell = number_of_trunks_per_cluster / reuse_factor
             effective_trunks_per_cell = trunks_per_cell * sectors
             total_cells = math.ceil(total_number_of_trunks / effective_trunks_per_cell)
