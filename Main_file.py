@@ -201,7 +201,7 @@ def main():
             elif sectors == 6:
                 sectors = 1
             clusters = total_number_of_trunks / number_of_trunks_per_cluster
-            trunks_per_cell = number_of_trunks_per_cluster * reuse_factor
+            trunks_per_cell = number_of_trunks_per_cluster / reuse_factor
             effective_trunks_per_cell = trunks_per_cell * sectors
             total_cells = math.ceil(total_number_of_trunks / effective_trunks_per_cell)
 
