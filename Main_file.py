@@ -127,9 +127,9 @@ def find_number_of_trunks(block_probability, total_erlang):
     """
     n = 0  # Start with 0 trunks
     while True:
-        calculated_block = erlang_b_0(total_erlang, n)
-        if calculated_block > block_probability: #This needs more work, I guess
-            return n-1
+        calculated_block = erlang_b_1(total_erlang, n)
+        if calculated_block <= block_probability: #This needs more work, I guess
+            return n
         n += 1
 
 def main():
@@ -179,11 +179,12 @@ def main():
 
     #cells calculations
     number_of_users = area * user_density
-    total_erlang = number_of_users * erlang_per_user
 
     number_of_trunks_per_cluster = math.floor(total_bw/trunk_bw) #flooring is used to make sure the bandwidth is not exceeded
-    total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
+    number_of_trunks_per_user = find_number_of_trunks(pb, erlang_per_user)
+    total_number_of_trunks = number_of_trunks_per_user * number_of_users
 
+    print(f"\nNumber of trunks per user: {number_of_trunks_per_user}")
     print(f"\nNumber of trunks per cluster: {number_of_trunks_per_cluster}")
     print(f"\nTotal number of trunks: {total_number_of_trunks} \n")
 
@@ -195,9 +196,15 @@ def main():
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
             sectors = sectoring_dict[sector]
-            clusters = math.ceil(total_number_of_trunks / number_of_trunks_per_cluster)
-            trunks_per_cell = math.floor(number_of_trunks_per_cluster/ reuse_factor)
-            total_cells = math.ceil(total_number_of_trunks * sectors/ (trunks_per_cell*clusters))
+            if sectors == 1:
+                sectors =  6
+            elif sectors == 6:
+                sectors = 1
+            clusters = total_number_of_trunks / number_of_trunks_per_cluster
+            trunks_per_cell = number_of_trunks_per_cluster * reuse_factor
+            effective_trunks_per_cell = trunks_per_cell * sectors
+            total_cells = math.ceil(total_number_of_trunks / effective_trunks_per_cell)
+
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
 
             if total_cells < min_cells:
