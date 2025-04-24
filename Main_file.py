@@ -174,7 +174,7 @@ def main():
             if CIR >= min_c2i:
                 valid_sectoring.append(name)
         valid_n_per_N[reuse_factor] = valid_sectoring
-        #print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
+        print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
 
     #cells calculations
     number_of_users = area * user_density
@@ -197,9 +197,9 @@ def main():
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
             sectors = sectoring_dict[sector]
-            trunks_per_cell = (total_number_of_trunks  / (reuse_factor * number_of_clusters * sectors))
+            trunks_per_cell = (total_number_of_trunks / (reuse_factor * number_of_clusters))
             print(f"trunks_per_cell: {trunks_per_cell}")
-            total_cells = math.ceil(total_number_of_trunks / trunks_per_cell)
+            total_cells = math.ceil(total_number_of_trunks / (trunks_per_cell * sectors))
 
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
 

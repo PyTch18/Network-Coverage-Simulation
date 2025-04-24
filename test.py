@@ -20,5 +20,5 @@ def calculate_number_of_cells(total_number_of_trunks, number_of_trunks_per_clust
 
 x = calculate_number_of_cells(187, 100, 4, 60)
 print(x)  # Now prints 27 ✔
-y = 187*2/(3*6)
+y = 187/(2*3*6)
 print(y)
