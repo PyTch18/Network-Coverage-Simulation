@@ -1,4 +1,6 @@
 import math
+
+from scipy.optimize import brentq
 from scipy.special import gammaln
 
 def area_input ():
@@ -119,6 +121,20 @@ def erlang_b_2(A, m):
         B = (A * B) / (k + A * B)
     return B
 
+def inverse_erlang_b(C, B_target):
+    """Returns the offered traffic A (in Erlangs) that gives blocking B_target for C trunks."""
+    if not (0 < B_target < 1):
+        raise ValueError("Blocking probability must be between 0 and 1.")
+
+    def f(A):
+        return erlang_b_2(A, C) - B_target
+
+    # Set safe search interval
+    A_min, A_max = 0.001, 500.0
+
+    A_solution = brentq(f, A_min, A_max)
+    return float(A_solution)
+
 def find_number_of_trunks(block_probability, total_erlang):
     """
     Find the minimum number of trunks required to achieve the desired blocking probability.
@@ -174,7 +190,7 @@ def main():
             if CIR >= min_c2i:
                 valid_sectoring.append(name)
         valid_n_per_N[reuse_factor] = valid_sectoring
-        print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
+        #print(f"N = {reuse_factor} --> Valid sectoring options: {valid_sectoring}")
 
     #cells calculations
     number_of_users = area * user_density
@@ -197,9 +213,12 @@ def main():
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
             sectors = sectoring_dict[sector]
-            trunks_per_cell = (total_number_of_trunks / (reuse_factor * number_of_clusters))
+            trunks_per_cell = math.floor(number_of_trunks_per_cluster/ (reuse_factor * sectors))
+            if trunks_per_cell == 0:
+                continue
             print(f"trunks_per_cell: {trunks_per_cell}")
-            total_cells = math.ceil(total_number_of_trunks / (trunks_per_cell * sectors))
+            erlang_per_cell = inverse_erlang_b(trunks_per_cell, pb)
+            total_cells = math.ceil(total_erlang / erlang_per_cell / sectors)
 
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
 
