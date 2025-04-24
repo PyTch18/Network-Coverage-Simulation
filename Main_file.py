@@ -135,19 +135,6 @@ def inverse_erlang_b(C, B_target):
     A_solution = brentq(f, A_min, A_max)
     return float(A_solution)
 
-def find_number_of_trunks(block_probability, total_erlang):
-    """
-    Find the minimum number of trunks required to achieve the desired blocking probability.
-    block_probability: Desired blocking probability
-    total_erlang: Total traffic intensity in Erlang
-    """
-    n = 0  # Start with 0 trunks
-    while True:
-        calculated_block = erlang_b_2(total_erlang, n)
-        if calculated_block <= block_probability: #This needs more work, I guess
-            return n
-        n += 1
-
 def main():
 
     # inputs
@@ -197,13 +184,6 @@ def main():
     total_erlang = number_of_users * erlang_per_user
 
     number_of_trunks_per_cluster = math.floor(total_bw/trunk_bw) #flooring is used to make sure the bandwidth is not exceeded
-    total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
-
-    number_of_clusters = math.ceil(total_number_of_trunks / number_of_trunks_per_cluster)
-
-    print(f"\nNumber of clusters: {number_of_clusters}")
-    print(f"\nNumber of trunks per cluster: {number_of_trunks_per_cluster}")
-    print(f"\nTotal number of trunks: {total_number_of_trunks} \n")
 
     best_option = None
     min_cells = float('inf')
@@ -216,7 +196,7 @@ def main():
             trunks_per_cell = math.floor(number_of_trunks_per_cluster/ (reuse_factor * sectors))
             if trunks_per_cell == 0:
                 continue
-            print(f"trunks_per_cell: {trunks_per_cell}")
+            #print(f"trunks_per_cell: {trunks_per_cell}")
             erlang_per_cell = inverse_erlang_b(trunks_per_cell, pb)
             total_cells = math.ceil(total_erlang / erlang_per_cell / sectors)
 
