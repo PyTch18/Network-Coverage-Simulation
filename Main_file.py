@@ -24,16 +24,16 @@ def user_density_input():
         print("Invalid input. Please enter a numeric value.")
         return user_density_input()  # Retry if input is invalid
 
-def min_signal_to_noise_ratio_input():
+def min_carrier_to_interference_ratio_input():
     """
     Prompt the user for the minimum signal-to-noise ratio and return it.
     """
     try:
-        min_snr = float(input("Enter the minimum carrier-to-interference ratio: "))
-        return min_snr
+        min_cir = float(input("Enter the minimum carrier-to-interference ratio: "))
+        return min_cir
     except ValueError:
         print("Invalid input. Please enter a numeric value.")
-        return min_signal_to_noise_ratio_input()  # Retry if input is invalid
+        return min_carrier_to_interference_ratio_input()  # Retry if input is invalid
 
 def erlang_per_user_input():
     """
@@ -137,7 +137,7 @@ def main():
     # inputs
     area = area_input() # Area in m^2
     user_density = user_density_input() # User density in user/km^2
-    min_c2i = min_signal_to_noise_ratio_input() # Minimum carrier to interference ratio in dB
+    min_c2i = min_carrier_to_interference_ratio_input() # Minimum carrier to interference ratio
     erlang_per_user = erlang_per_user_input()
     trunk_bw = trunk_bandwidth_input() # Trunk bandwidth in MHz
     total_bw = total_bandwidth_input() # Total bandwidth in MHz
@@ -148,8 +148,7 @@ def main():
     print(f"Area: {area} m^2 \n")
     area = area / 1000000 # Convert area to km^2
     print(f"User Density: {user_density} user/km^2 \n")
-    print(f"Minimum Signal to Noise Ratio: {min_c2i} dB \n")
-    min_c2i = 10**(min_c2i/10) # Convert dB to linear scale
+    print(f"Minimum Signal to Noise Ratio: {min_c2i}\n")
     print(f"Erlang per user: {erlang_per_user} \n")
     print(f"Trunk Bandwidth: {trunk_bw} MHz\n")
     print(f"Total Bandwidth of a cell: {total_bw} MHz \n")
@@ -198,12 +197,9 @@ def main():
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
             sectors = sectoring_dict[sector]
-            sectors = 6 / sectors  # Number of sectors per cell
-            trunks_per_cell = math.floor(number_of_trunks_per_cluster / reuse_factor)
+            trunks_per_cell = (total_number_of_trunks  / (reuse_factor * number_of_clusters * sectors))
             print(f"trunks_per_cell: {trunks_per_cell}")
-            effective_trunks_per_cell = math.floor(trunks_per_cell / sectors)
-            print(f"effective_trunks_per_cell: {effective_trunks_per_cell}")
-            total_cells = math.ceil(total_number_of_trunks * number_of_clusters/ effective_trunks_per_cell)
+            total_cells = math.ceil(total_number_of_trunks / trunks_per_cell)
 
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
 
@@ -212,7 +208,7 @@ def main():
                 best_option = (reuse_factor, sector)
 
     if best_option:
-        print(f"\nBest Option → N = {best_option[0]}, Sectoring = {best_option[1]}, Total Cells = {min_cells}")
+        print(f"\nBest Option → Sectoring = {best_option[1]}, Total Cells = {min_cells}")
 
 
 #testing_erlang = find_number_of_trunks(0.033, 12)
