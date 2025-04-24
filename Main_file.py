@@ -170,12 +170,7 @@ def main():
     for reuse_factor in N:
         valid_sectoring = []
         for name, sectors in sectoring_dict.items():
-            if sectors == 1:
-                n = 6
-            elif sectors == 6:
-                n = 1
-            else:
-                n = sectors # Number of interferers
+            n = 6/sectors # Number of interferers
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_c2i:
                 valid_sectoring.append(name)
@@ -189,7 +184,7 @@ def main():
     number_of_trunks_per_cluster = math.floor(total_bw/trunk_bw) #flooring is used to make sure the bandwidth is not exceeded
     total_number_of_trunks = find_number_of_trunks(pb, total_erlang)
 
-    number_of_clusters = total_number_of_trunks / number_of_trunks_per_cluster
+    number_of_clusters = math.ceil(total_number_of_trunks / number_of_trunks_per_cluster)
 
     print(f"\nNumber of clusters: {number_of_clusters}")
     print(f"\nNumber of trunks per cluster: {number_of_trunks_per_cluster}")
@@ -203,13 +198,12 @@ def main():
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
             sectors = sectoring_dict[sector]
-            if sectors == 1:
-                sectors =  6
-            elif sectors == 6:
-                sectors = 1
-            trunks_per_cell = number_of_trunks_per_cluster / reuse_factor
-            effective_trunks_per_cell = trunks_per_cell * sectors
-            total_cells = math.ceil(total_number_of_trunks / effective_trunks_per_cell)
+            sectors = 6 / sectors  # Number of sectors per cell
+            trunks_per_cell = math.floor(number_of_trunks_per_cluster / reuse_factor)
+            print(f"trunks_per_cell: {trunks_per_cell}")
+            effective_trunks_per_cell = math.floor(trunks_per_cell / sectors)
+            print(f"effective_trunks_per_cell: {effective_trunks_per_cell}")
+            total_cells = math.ceil(total_number_of_trunks * number_of_clusters/ effective_trunks_per_cell)
 
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
 
