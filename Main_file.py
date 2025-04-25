@@ -193,11 +193,11 @@ def main():
     for reuse_factor, sectorings in valid_n_per_N.items():
         for sector in sectorings:
             sectors = sectoring_dict[sector]
-            trunks_per_cell = math.floor(number_of_trunks_per_cluster/ (reuse_factor * sectors))
-            if trunks_per_cell == 0:
+            trunks_per_sector = math.floor(number_of_trunks_per_cluster/ (reuse_factor * sectors))
+            if trunks_per_sector == 0:
                 continue
             #print(f"trunks_per_cell: {trunks_per_cell}")
-            erlang_per_sector = inverse_erlang_b(trunks_per_cell, pb)
+            erlang_per_sector = inverse_erlang_b(trunks_per_sector, pb)
 
             # The /sectors is used to get the number of cells
             # Since total_erlang / erlang_per_sector gives the number of sectors, we need to divide by the number of sectors to get the cells
