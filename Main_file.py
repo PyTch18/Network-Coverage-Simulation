@@ -197,8 +197,11 @@ def main():
             if trunks_per_cell == 0:
                 continue
             #print(f"trunks_per_cell: {trunks_per_cell}")
-            erlang_per_cell = inverse_erlang_b(trunks_per_cell, pb)
-            total_cells = math.ceil(total_erlang / erlang_per_cell / sectors)
+            erlang_per_sector = inverse_erlang_b(trunks_per_cell, pb)
+
+            # The /sectors is used to get the number of cells
+            # Since total_erlang / erlang_per_sector gives the number of sectors, we need to divide by the number of sectors to get the cells
+            total_cells = math.ceil(total_erlang / erlang_per_sector / sectors)
 
             print(f"N = {reuse_factor}, Sectoring = {sector} --> Cells: {total_cells}")
 
