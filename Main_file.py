@@ -129,7 +129,7 @@ def inverse_erlang_b(C, B_target):
     def f(A):
         return erlang_b_2(A, C) - B_target
 
-    # Set safe search interval
+    # Set a safe search interval
     A_min, A_max = 0.001, 500.0
 
     A_solution = brentq(f, A_min, A_max)
