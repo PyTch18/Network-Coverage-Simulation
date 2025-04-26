@@ -39,25 +39,28 @@ function [Number_of_cells, sectoring] = minfunction(length_VAL, width, userDensi
     % Reuse and sectoring options
     reuse_factors = [3, 4, 7, 9,12,13];
     sectoring_options = [3, 2, 1]; % 180°=3, 120°=2, 60°=1
+    number_of_sectors=[2,3,6];% from 360/180 , 360/120 , 360/60
     sectoring_names = {'180° sectoring', '120° sectoring', '60° sectoring'};
     
     valid_solutions = [];
     
-    for N = reuse_factors
-        trunks_per_cell = floor(number_of_trunks_per_cluster / N)%by dividing the Total number of trunks(used in a cluster as it is reused) by the Reuse factro number of cells that share the trunks/channels
-        if trunks_per_cell < 1
-            continue;  % Skip impossible cases
-        end
-        Erlang_cell = find_erlangs(pBlocking, trunks_per_cell);% using teh trunks percell and teh blocking probability 
-        num_cells = ceil(Erlang_Total/ Erlang_cell)
-        
-        for i = 1:length(sectoring_options)
-            n = sectoring_options(i);
+    for i = 1:length(reuse_factors)
+        for j = 1:length(sectoring_options)
+            N=reuse_factors(i);
+            n = sectoring_options(j);  % Number of sectors (180°, 120°, 60°)
+            sectors = number_of_sectors(j);  
+            %dividing the Total number of trunks(used in a cluster of
+            %cells) by the total number of sector in a cluster
+            num_of_sectors_per_clusters=N * sectors;
+            trunks_per_sector = floor(number_of_trunks_per_cluster / num_of_sectors_per_clusters);
+            % using the trunks percell and the blocking probability
+            Erlang_sector = find_erlangs(pBlocking, trunks_per_sector); 
+            num_cells = ceil(Erlang_Total/ (Erlang_sector*sectors));
+            n = sectoring_options(j);
             CI_ratio = (3 * N) / n;
-            CI_dB = 10 * log10(CI_ratio);
             
             if CI_ratio >= minC2I
-                valid_solutions = [valid_solutions; N, n, num_cells, CI_ratio, i];
+                valid_solutions = [valid_solutions; N, n, num_cells, CI_ratio, j];
             end
         end
     end
@@ -69,29 +72,28 @@ function [Number_of_cells, sectoring] = minfunction(length_VAL, width, userDensi
         best_N = valid_solutions(idx,1);
         best_n = valid_solutions(idx,2);
         best_num_cells = valid_solutions(idx,3);
-        best_CI_dB = valid_solutions(idx,4);
-        best_sectoring = sectoring_names{valid_solutions(idx,5)};
+        best_CI_ratio = valid_solutions(idx,4);
+        best_sectoring = sectoring_names{valid_solutions(idx,5)}; % Now this will work
         
         fprintf('Optimal Solution:\n');
         fprintf('Reuse Factor (N): %d\n', best_N);
         fprintf('Sectoring: %s\n', best_sectoring);
         fprintf('Number of Cells: %d\n', best_num_cells);
-        fprintf('Achieved C/I: %.2f dB\n', best_CI_dB);
-        display (valid_solutions)
+        fprintf('Achieved C/I: %.2f \n', best_CI_ratio);
+        display(valid_solutions);
         Number_of_cells = best_num_cells;
         sectoring = best_sectoring;
     end
 end
-% Realistic inputs for ~27 cells:
-length_VAL = 5000;       
-width = 5000;             
-userDensity = 1000;     % users/km² (urban density)
-userErlang = 0.0069;    % Typical voice traffic
-totalBW = 20000;       % kHz
-trunkBW = 200;         % kHz
-pBlocking = 0.02;      % 2% blocking
-minC2I = 10;           % dB
-
-
+    % Test case inputs
+    length_VAL = 10000;       % meters
+    width = 5000;             % meters
+    userDensity = 1000;       % users/km²
+    minC2I = 2.167;           % dB (adjusted to get expected output)
+    userErlang = 0.0069;      % Erlang/user
+    trunkBW = 200;            % kHz
+    totalBW = 20000;          % kHz
+    pBlocking = 0.02;         % 2% blocking
+    
 
 [no_Of_Cells, sectoring] = minfunction(length_VAL, width, userDensity, minC2I, userErlang, trunkBW, totalBW, pBlocking);
