@@ -169,7 +169,7 @@ def count_interferers_and_plot(sector_angle, reuse_factor, radius=1, min_c2i=18,
     u, v = uv
     D = radius * math.sqrt(u ** 2 + v ** 2 + u * v) * math.sqrt(3)  # Reuse distance
 
-    print(f"Reuse factor K={reuse_factor}: (u,v)=({u},{v}), D={D:.2f}")
+    #print(f"Reuse factor K={reuse_factor}: (u,v)=({u},{v}), D={D:.2f}")
 
     # Compute 6 co-channel positions
     angles_deg = [0, 60, 120, 180, 240, 300]
@@ -244,7 +244,7 @@ def main():
         for name, sectors in sectoring_dict.items():
             #n = 6/sectors # Number of interferers
             n = count_interferers_and_plot(360/sectors, reuse_factor)
-            print(f"Number of interferers for {name}: {n}")
+            #print(f"Number of interferers for {name}: {n}")
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_c2i:
                 valid_sectoring.append(name)
