@@ -137,82 +137,72 @@ def inverse_erlang_b(C, B_target):
     return float(A_solution)
 
 
-def hexagon(center_x, center_y, size):
-    """Return coordinates for a hexagon centered at (x, y) with given size."""
+def get_uv_for_K(K):
+    """Find (u,v) pair satisfying K = u^2 + v^2 + u*v."""
+    for u in range(0, K + 1):
+        for v in range(0, K + 1):
+            if K == u * u + v * v + u * v:
+                return u, v
+    return None
+
+
+def plot_hex(ax, x_center, y_center, radius, color='k', fill=False, linewidth=1):
+    """Draw a hexagon at (x_center, y_center)."""
     angles = np.linspace(0, 2 * np.pi, 7)
-    x = center_x + size * np.cos(angles)
-    y = center_y + size * np.sin(angles)
-    return x, y
+    x_hex = x_center + radius * np.cos(angles)
+    y_hex = y_center + radius * np.sin(angles)
+    if fill:
+        ax.fill(x_hex, y_hex, color, alpha=0.3)
+    ax.plot(x_hex, y_hex, color=color, linewidth=linewidth)
 
 
-def plot_sector(center_x, center_y, radius, start_angle, sector_angle, color, alpha=0.3):
-    """Plot a sector (pie slice) at center with start angle and sector width."""
-    angles = np.radians(np.linspace(start_angle, start_angle + sector_angle, 30))
-    x = [center_x] + list(center_x + radius * np.cos(angles))
-    y = [center_y] + list(center_y + radius * np.sin(angles))
-    plt.fill(x, y, color=color, alpha=alpha)
+def count_interferers_and_plot(sector_angle, reuse_factor, radius=1, min_c2i=18, plot=True):
+    """
+    Count interferers for a given sector angle and reuse factor.
+    Optionally plot the layout.
+    """
+    uv = get_uv_for_K(reuse_factor)
+    if uv is None:
+        print(f"No valid (u,v) for reuse factor K={reuse_factor}")
+        return 0
 
+    u, v = uv
+    D = radius * math.sqrt(u ** 2 + v ** 2 + u * v) * math.sqrt(3)  # Reuse distance
 
-def count_interferers_and_plot(sectoring_angle):
-    num_sectors = int(360 / sectoring_angle)
+    print(f"Reuse factor K={reuse_factor}: (u,v)=({u},{v}), D={D:.2f}")
 
-    # Hexagon centers (neighboring cells) at angles 0°, 60°, ... 300°
-    radius = 1.5
-    cell_angles = [0, 60, 120, 180, 240, 300]
+    # Compute 6 co-channel positions
+    angles_deg = [0, 60, 120, 180, 240, 300]
+    interferer_coords = []
+    for angle in angles_deg:
+        theta = math.radians(angle)
+        x = D * math.cos(theta)
+        y = D * math.sin(theta)
+        interferer_coords.append((x, y))
 
-    plt.figure(figsize=(10, 10))
-    ax = plt.gca()
-    ax.set_aspect('equal')
+    # Plot
+    if plot:
+        fig, ax = plt.subplots(figsize=(8, 8))
+        plot_hex(ax, 0, 0, radius, color='b', fill=True)  # central cell
+        for (x, y) in interferer_coords:
+            plot_hex(ax, x, y, radius, color='r')
+            ax.text(x, y, f"({x:.1f},{y:.1f})", ha='center', va='center')
 
-    # Plot central reference hexagon
-    ref_x, ref_y = hexagon(0, 0, 1)
-    plt.plot(ref_x, ref_y, 'k')
-    plot_sector(0, 0, 1, 0, sectoring_angle, 'blue', 0.3)
-    plt.text(0, 0, "Ref", ha='center', va='center', fontsize=12)
+        ax.set_aspect('equal')
+        ax.set_title(f"Reuse factor K={reuse_factor}, Sector={sector_angle}°")
+        plt.grid(True)
+        plt.show()
 
-    interferers = 0
+    # Determine interferers in sector
+    interferer_count = 0
+    sector_span = sector_angle / 2
+    for (x, y) in interferer_coords:
+        angle_deg = math.degrees(math.atan2(y, x)) % 360
+        # Check if interferer falls within sector
+        if (angle_deg >= 180 - sector_span and angle_deg <= 180 + sector_span):
+            interferer_count += 1
 
-    for angle_deg in cell_angles:
-        angle_rad = math.radians(angle_deg)
-        cx = radius * math.cos(angle_rad)
-        cy = radius * math.sin(angle_rad)
-
-        # Plot neighboring hexagon
-        hx, hy = hexagon(cx, cy, 1)
-        plt.plot(hx, hy, 'k')
-
-        pointing_angle = (angle_deg + 180) % 360  # angle back toward center
-
-        interfered = False
-
-        for k in range(num_sectors):
-            sector_start = angle_deg + k * sectoring_angle
-            sector_start %= 360
-            sector_end = (sector_start + sectoring_angle) % 360
-
-            # Check if pointing angle falls inside this sector
-            if sector_start < sector_end:
-                inside = sector_start <= pointing_angle <= sector_end
-            else:
-                # Sector wraps around 360
-                inside = pointing_angle >= sector_start or pointing_angle <= sector_end
-
-            if inside:
-                # Highlight interfering sector
-                plot_sector(cx, cy, 1, sector_start, sectoring_angle, 'red', 0.4)
-                interferers += 1
-                interfered = True
-                plt.text(cx, cy, f"INT", ha='center', va='center', fontsize=10, color='red')
-                break
-        if not interfered:
-            plt.text(cx, cy, f"OK", ha='center', va='center', fontsize=10, color='green')
-
-    plt.xlim(-3, 3)
-    plt.ylim(-3, 3)
-    plt.title(f"Sectoring {sectoring_angle}° → Interferers: {interferers}")
-    plt.show()
-
-    return interferers
+    return interferer_count
 
 
 def main():
@@ -253,7 +243,7 @@ def main():
         valid_sectoring = []
         for name, sectors in sectoring_dict.items():
             #n = 6/sectors # Number of interferers
-            n = count_interferers_and_plot(360/sectors)
+            n = count_interferers_and_plot(360/sectors, reuse_factor)
             print(f"Number of interferers for {name}: {n}")
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_c2i:
