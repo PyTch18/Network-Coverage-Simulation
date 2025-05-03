@@ -1,7 +1,8 @@
 import math
-
 from scipy.optimize import brentq
 from scipy.special import gammaln
+import matplotlib.pyplot as plt
+import numpy as np
 
 def area_input ():
     """
@@ -135,6 +136,85 @@ def inverse_erlang_b(C, B_target):
     A_solution = brentq(f, A_min, A_max)
     return float(A_solution)
 
+
+def hexagon(center_x, center_y, size):
+    """Return coordinates for a hexagon centered at (x, y) with given size."""
+    angles = np.linspace(0, 2 * np.pi, 7)
+    x = center_x + size * np.cos(angles)
+    y = center_y + size * np.sin(angles)
+    return x, y
+
+
+def plot_sector(center_x, center_y, radius, start_angle, sector_angle, color, alpha=0.3):
+    """Plot a sector (pie slice) at center with start angle and sector width."""
+    angles = np.radians(np.linspace(start_angle, start_angle + sector_angle, 30))
+    x = [center_x] + list(center_x + radius * np.cos(angles))
+    y = [center_y] + list(center_y + radius * np.sin(angles))
+    plt.fill(x, y, color=color, alpha=alpha)
+
+
+def count_interferers_and_plot(sectoring_angle):
+    num_sectors = int(360 / sectoring_angle)
+
+    # Hexagon centers (neighboring cells) at angles 0°, 60°, ... 300°
+    radius = 1.5
+    cell_angles = [0, 60, 120, 180, 240, 300]
+
+    plt.figure(figsize=(10, 10))
+    ax = plt.gca()
+    ax.set_aspect('equal')
+
+    # Plot central reference hexagon
+    ref_x, ref_y = hexagon(0, 0, 1)
+    plt.plot(ref_x, ref_y, 'k')
+    plot_sector(0, 0, 1, 0, sectoring_angle, 'blue', 0.3)
+    plt.text(0, 0, "Ref", ha='center', va='center', fontsize=12)
+
+    interferers = 0
+
+    for angle_deg in cell_angles:
+        angle_rad = math.radians(angle_deg)
+        cx = radius * math.cos(angle_rad)
+        cy = radius * math.sin(angle_rad)
+
+        # Plot neighboring hexagon
+        hx, hy = hexagon(cx, cy, 1)
+        plt.plot(hx, hy, 'k')
+
+        pointing_angle = (angle_deg + 180) % 360  # angle back toward center
+
+        interfered = False
+
+        for k in range(num_sectors):
+            sector_start = angle_deg + k * sectoring_angle
+            sector_start %= 360
+            sector_end = (sector_start + sectoring_angle) % 360
+
+            # Check if pointing angle falls inside this sector
+            if sector_start < sector_end:
+                inside = sector_start <= pointing_angle <= sector_end
+            else:
+                # Sector wraps around 360
+                inside = pointing_angle >= sector_start or pointing_angle <= sector_end
+
+            if inside:
+                # Highlight interfering sector
+                plot_sector(cx, cy, 1, sector_start, sectoring_angle, 'red', 0.4)
+                interferers += 1
+                interfered = True
+                plt.text(cx, cy, f"INT", ha='center', va='center', fontsize=10, color='red')
+                break
+        if not interfered:
+            plt.text(cx, cy, f"OK", ha='center', va='center', fontsize=10, color='green')
+
+    plt.xlim(-3, 3)
+    plt.ylim(-3, 3)
+    plt.title(f"Sectoring {sectoring_angle}° → Interferers: {interferers}")
+    plt.show()
+
+    return interferers
+
+
 def main():
 
     # inputs
@@ -172,7 +252,9 @@ def main():
     for reuse_factor in N:
         valid_sectoring = []
         for name, sectors in sectoring_dict.items():
-            n = 6/sectors # Number of interferers
+            #n = 6/sectors # Number of interferers
+            n = count_interferers_and_plot(360/sectors)
+            print(f"Number of interferers for {name}: {n}")
             CIR = (3 * reuse_factor) / n  # Co-channel interference approximation
             if CIR >= min_c2i:
                 valid_sectoring.append(name)
