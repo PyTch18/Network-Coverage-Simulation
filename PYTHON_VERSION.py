@@ -221,7 +221,7 @@ def main():
     print(f"Area: {area} m^2 \n")
     area = area / 1000000 # Convert area to km^2
     print(f"User Density: {user_density} user/km^2 \n")
-    print(f"Minimum Signal to Noise Ratio: {min_c2i}\n")
+    print(f"Minimum Carrier to Interference Ratio: {min_c2i}\n")
     print(f"Erlang per user: {erlang_per_user} \n")
     print(f"Trunk Bandwidth: {trunk_bw} MHz\n")
     print(f"Total Bandwidth of a cell: {total_bw} MHz \n")

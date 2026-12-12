@@ -46,6 +46,6 @@ Open `MATLAB_VERSION_FIXED.m` and call `minN(length, width, userDensity, minC2I,
 | `MATLAB_VERSION.m` | First MATLAB version |
 | `Network_Coverage_Report_PYTHON.pdf`, `Network_Coverage_Report_MATLAB.pdf` | Reports for each version |
 | `Fractional_Frequency_Reuse.pdf` | Part b: how fractional frequency reuse can cut the number of cells |
-| `Test_cases.pdf` | Test inputs and results |
-| `Description.pdf` | The project brief |
-| `Links used for verification.txt` | References I used to check the Erlang B results |
+| `Test_Cases.pdf` | Test inputs and expected results |
+| `Project_Description.pdf` | The project brief |
+| `References.txt` | References I used to check the Erlang B results |
